@@ -183,6 +183,8 @@ direct_pins = [["P0_11", "P1_15", "P0_02", "P0_29", "P0_31", "P1_13", "P1_11", "
 
 [split.central.battery]
 battery_adc_pin = "vddh"
+# numele afisat de host (default: "Central" / "Peripheral 0")
+battery_user_description = "Left"
 
 # nice!nano: P0_13 = rail-ul extern de 3,3V (VCC); fara LED-uri externe -> oprit
 [[split.central.output]]
@@ -202,6 +204,7 @@ direct_pins = [["P0_31", "P0_29", "P0_02", "P1_15", "P0_11", "P0_06", "P0_09", "
 
 [split.peripheral.battery]
 battery_adc_pin = "vddh"
+battery_user_description = "Right"
 
 [[split.peripheral.output]]
 pin = "P0_13"
