@@ -148,6 +148,8 @@ combos = [
 
 [ble]
 enabled = true
+# nume de advertising per profil: 2r2 Sweep_1 .. 2r2 Sweep_5 (cere feature-ul ext_adv)
+profile_name_suffix = true
 
 
 

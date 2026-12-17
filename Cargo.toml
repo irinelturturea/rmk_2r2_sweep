@@ -21,7 +21,7 @@ test = false
 bench = false
 
 [dependencies]
-rmk = { git = "https://github.com/rmk-rs/rmk", rev = "163ac6546601b50881d53d4320c748f5edee3eb0", features = ["nrf52840_ble", "split", "async_matrix", "adafruit_bl", "subrating"] }
+rmk = { git = "https://github.com/rmk-rs/rmk", rev = "163ac6546601b50881d53d4320c748f5edee3eb0", features = ["nrf52840_ble", "split", "async_matrix", "adafruit_bl", "subrating", "ext_adv"] }
 
 embassy-executor = { version = "0.10", features = [
     "defmt",
