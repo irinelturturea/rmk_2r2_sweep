@@ -1,0 +1,208 @@
+# 2r2 Sweep (Ferris Sweep / cradio, 34 taste) pe RMK — split BLE, nice!nano v2
+# Pinii vin din overlay-ul ZMK cradio.dtsi (kscan-gpio-direct, 17 input-gpios per jumatate):
+#   pro_micro 7,18,19,20,21,15,14,16,10,1,2,3,4,5,6,8,9
+#   -> P0_11 P1_15 P0_02 P0_29 P0_31 P1_13 P1_11 P0_10 P0_09 P0_06 P0_17 P0_20 P0_22 P0_24 P1_00 P1_04 P1_06
+# Ordinea conteaza: pozitia i din lista = tasta i in keymap (stanga 0-16, dreapta 17-33).
+
+[keyboard]
+name = "Sweep"
+product_name = "2r2 Sweep"
+vendor_id = 0x4c4b
+product_id = 0x5043
+manufacturer = "2r2"
+chip = "nrf52840"
+
+[host]
+unlock_keys = [[0, 0], [0, 1]]
+
+[layout]
+rows = 1
+cols = 34
+map = "(0,0) (0,1) (0,2) (0,3) (0,4) (0,5) (0,6) (0,7) (0,8) (0,9) (0,10) (0,11) (0,12) (0,13) (0,14) (0,15) (0,16) (0,17) (0,18) (0,19) (0,20) (0,21) (0,22) (0,23) (0,24) (0,25) (0,26) (0,27) (0,28) (0,29) (0,30) (0,31) (0,32) (0,33)"
+
+# Keymap portat din ZMK (branch irinelturturea-colemak-us): 6 layere, Colemak-DH + home-row mods,
+# 3 combos (QWFP->layer 2 nav, LUY;->layer 1 qwertz, 4 thumbs->layer 5 BT).
+#
+# Traducere ZMK -> RMK:
+#   &mt LCTRL Z (tapping-term 200, tap-preferred, require-prior-idle 150)  ->  MT(Z, LCtrl, HRM)
+#   &lt 4 SPACE                                                              ->  LT(4, Space, THB)
+#   &tog n                                                                  ->  TG(n)
+#   &none / &trans                                                          ->  No / _
+#   &bt BT_SEL n / BT_NXT / BT_PRV / BT_CLR_ALL                              ->  User0..3 / User4 / User5 / User6
+#   &kp LS(N2)                                                              ->  SHIFTED(Kc2)
+
+[keymap]
+layers = 6
+
+# ORDINEA IN RMK (masurata cu keymap-ul de test A..Q / R..Z):
+#   index 0-16  = jumatatea STANGA (rand 5, rand 5, rand 5, thumbs 2)
+#   index 17-33 = jumatatea DREAPTA (idem)
+# ZMK-ul avea alta ordine (5 stanga + 5 dreapta pe fiecare rand), de aici permutarea.
+
+[[keymap.layer]]
+name = "default"
+keys = """
+Q  W  F  P  G
+A  R  S  T  D
+MT(Z, LCtrl, HRM)  MT(X, LGui, HRM)  MT(C, LAlt, HRM)  MT(V, LShift, HRM)  B
+LT(4, Space, THB)  LT(2, Tab, THB)
+J  L  U  Y  Semicolon
+H  N  E  I  O
+K  MT(M, RShift, HRM)  MT(Comma, RAlt, HRM)  MT(Dot, RGui, HRM)  MT(Slash, RCtrl, HRM)
+LT(4, Escape, THB)  LT(3, Space, THB)
+"""
+
+[[keymap.layer]]
+name = "qwertz"
+keys = """
+Q  W  E  R  T
+A  S  D  F  G
+MT(Z, LCtrl, HRM)  MT(X, LGui, HRM)  MT(C, LAlt, HRM)  MT(V, LShift, HRM)  B
+LT(4, Space, THB)  LT(2, Tab, THB)
+Y  U  I  O  P
+H  J  K  L  No
+N  MT(M, RShift, HRM)  MT(Comma, RAlt, HRM)  MT(Dot, RGui, HRM)  MT(Minus, RCtrl, HRM)
+LT(4, Escape, THB)  LT(3, Enter, THB)
+"""
+
+[[keymap.layer]]
+name = "nav"
+keys = """
+No  No  No  No  No
+No  No  Up  No  No
+No  Left  Down  Right  No
+Delete  No
+No  No  No  No  No
+No  Left  Down  Up  Right
+No  No  No  No  No
+Enter  TG(2)
+"""
+
+[[keymap.layer]]
+name = "symbols"
+keys = """
+SHIFTED(Kc2)  SHIFTED(Minus)  LeftBracket  RightBracket  SHIFTED(Kc6)
+Backslash  Slash  SHIFTED(LeftBracket)  SHIFTED(RightBracket)  SHIFTED(Kc8)
+SHIFTED(Kc3)  SHIFTED(Kc4)  SHIFTED(Backslash)  SHIFTED(Grave)  Grave
+_  _
+SHIFTED(Kc1)  SHIFTED(Comma)  SHIFTED(Dot)  Equal  SHIFTED(Kc7)
+SHIFTED(Slash)  SHIFTED(Kc9)  SHIFTED(Kc0)  Minus  SHIFTED(Semicolon)
+SHIFTED(Equal)  SHIFTED(Kc5)  SHIFTED(Quote)  Quote  Semicolon
+_  No
+"""
+
+[[keymap.layer]]
+name = "numbers"
+keys = """
+F9  F10  F11  F12  _
+F5  F6  F7  F8  _
+F1  F2  F3  F4  _
+_  Enter
+No  Kc7  Kc8  Kc9  No
+No  Kc4  Kc5  Kc6  Kc0
+No  Kc1  Kc2  Kc3  _
+No  Backspace
+"""
+
+[[keymap.layer]]
+name = "bluetooth"
+keys = """
+User0  User1  User2  User3  User4
+No  No  No  No  No
+No  No  User5  User6  User8
+No  No
+No  No  No  No  No
+No  No  No  No  No
+No  No  No  No  No
+User7  TG(5)
+"""
+
+# ---------------- behaviors ----------------
+
+# Echivalentul ZMK: &mt { tapping-term-ms = <200>; flavor = "tap-preferred"; require-prior-idle-ms = <150>; }
+[behavior.morse]
+enable_flow_tap = true
+prior_idle_time = "150ms"
+hold_timeout = "200ms"
+gap_timeout = "200ms"
+
+[behavior.morse.profiles]
+# home-row mods: tap la tastare rapida, hold (modifier) la apasare lunga
+HRM = { unilateral_tap = true, hold_timeout = "200ms", gap_timeout = "200ms" }
+# thumbs (LT): layer-ul se activeaza imediat ce apeși altă tastă
+THB = { enable_flow_tap = false, hold_on_other_press = true, unilateral_tap = false, hold_timeout = "200ms", gap_timeout = "200ms" }
+
+[behavior.combo]
+# Set ca in faza3g (singurul cu tastare corecta confirmata):
+#   - combos fara `layer` (active pe orice layer, ca in ZMK)
+#   - o singura intrare suplimentara, pentru iesirea din qwertz (pozitiile 6-9 pe layer 1 = U I O P)
+timeout = "50ms"
+combos = [
+  { actions = ["Q", "W", "F", "P"], output = "TG(2)" },
+  { actions = ["L", "U", "Y", "Semicolon"], output = "TG(1)" },
+  { actions = ["U", "I", "O", "P"], output = "TG(1)", layer = 1 },
+  { actions = ["LT(4, Space, THB)", "LT(2, Tab, THB)", "LT(4, Escape, THB)", "LT(3, Space, THB)"], output = "TG(5)" },
+  # acelasi combo din qwertz (acolo thumb-ul dreapta e Enter, nu Space)
+  { actions = ["LT(4, Space, THB)", "LT(2, Tab, THB)", "LT(4, Escape, THB)", "LT(3, Enter, THB)"], output = "TG(5)", layer = 1 },
+]
+
+[ble]
+enabled = true
+
+
+
+
+
+
+[rmk]
+num_ble_profiles = 5
+# idle sleep dupa 15 min (echivalent CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=900000)
+split_central_sleep_timeout_seconds = 900
+
+[chip.nrf52840]
+dcdc_reg0 = true
+dcdc_reg1 = true
+
+# ---------------- split ----------------
+
+[split]
+connection = "ble"
+# pe nRF52 ble_addr e ignorat (se deriva din device ID-ul chip-ului)
+central_side = "left"
+
+[split.central]
+rows = 1
+cols = 17
+row_offset = 0
+col_offset = 0
+
+[split.central.matrix]
+matrix_type = "direct_pin"
+direct_pin_low_active = true
+direct_pins = [["P0_11", "P1_15", "P0_02", "P0_29", "P0_31", "P1_13", "P1_11", "P0_10", "P0_09", "P0_06", "P0_17", "P0_20", "P0_22", "P0_24", "P1_00", "P1_04", "P1_06"]]
+
+[split.central.battery]
+battery_adc_pin = "vddh"
+
+# nice!nano: P0_13 = rail-ul extern de 3,3V (VCC); fara LED-uri externe -> oprit
+[[split.central.output]]
+pin = "P0_13"
+initial_state_active = false
+
+[[split.peripheral]]
+rows = 1
+cols = 17
+row_offset = 0
+col_offset = 17
+
+[split.peripheral.matrix]
+matrix_type = "direct_pin"
+direct_pin_low_active = true
+direct_pins = [["P0_31", "P0_29", "P0_02", "P1_15", "P0_11", "P0_06", "P0_09", "P0_10", "P1_11", "P1_13", "P1_00", "P0_24", "P0_22", "P0_20", "P0_17", "P1_06", "P1_04"]]
+
+[split.peripheral.battery]
+battery_adc_pin = "vddh"
+
+[[split.peripheral.output]]
+pin = "P0_13"
+initial_state_active = false
