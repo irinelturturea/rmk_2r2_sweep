@@ -21,9 +21,7 @@ test = false
 bench = false
 
 [dependencies]
-# NOTE: local fork of rmk (rev 163ac65 + patches/rmk-normal-buffer.patch)
-# rmk = { git = "https://github.com/rmk-rs/rmk", rev = "163ac6546601b50881d53d4320c748f5edee3eb0", ... }
-rmk = { path = "../rmk_fork/rmk", features = ["nrf52840_ble", "split", "async_matrix", "adafruit_bl", "subrating", "ext_adv"] }
+rmk = { git = "https://github.com/rmk-rs/rmk", rev = "163ac6546601b50881d53d4320c748f5edee3eb0", features = ["nrf52840_ble", "split", "async_matrix", "adafruit_bl", "subrating", "ext_adv"] }
 
 embassy-executor = { version = "0.10", features = [
     "defmt",
