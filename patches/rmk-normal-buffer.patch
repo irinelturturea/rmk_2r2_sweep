@@ -1,0 +1,19 @@
+diff --git a/rmk/src/keyboard.rs b/rmk/src/keyboard.rs
+index 1a0c8b8..4dd9f3c 100644
+--- a/rmk/src/keyboard.rs
++++ b/rmk/src/keyboard.rs
+@@ -703,6 +703,14 @@ impl<'a> Keyboard<'a> {
+                                         continue;
+                                     }
+                                 }
++                                // PATCH(normal-buffer): a key pressed while a tap-hold key is still
++                                // undecided must wait behind it, otherwise cross-hand rolls come out
++                                // reversed ("ce" -> "ec"). Buffer the current key instead of
++                                // processing it immediately; the tap-hold resolves on release or
++                                // timeout as usual.
++                                if matches!(held_key.state, KeyState::Pressed(_)) {
++                                    decision_for_current_key = KeyBehaviorDecision::Buffer;
++                                }
+                             }
+                         }
+                     } else {
