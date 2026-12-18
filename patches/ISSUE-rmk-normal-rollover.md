@@ -50,10 +50,17 @@ release MT           -> ["A"] + tap B, in that order
 release A            -> ...
 ```
 
-## Proposed change
+## Proposed change — a flag, not a change of `Normal`
 
-In the `MorseMode::Normal` arm of `make_decisions_for_keys`, when the held tap-hold key is still
-`KeyState::Pressed(_)` (i.e. unresolved), buffer the current key instead of leaving the decision `Ignore`:
+Changing `Normal` outright would break the existing scenarios (`morse_normal::mt_2`, `lt_2`,
+`mt_timeout_1`, `mt_timeout_2`, `lt_timeout_1`), so the behaviour should be opt-in:
+
+- either a new per-key flag in the morse profile (e.g. `buffer_on_other_press = true`), or
+- a fourth `MorseMode` variant (e.g. `NormalBuffered`),
+
+which, like the `Normal` arm, resolves a same-hand roll through `unilateral_tap` but otherwise sets
+`decision_for_current_key = KeyBehaviorDecision::Buffer` while the held tap-hold key is still
+`KeyState::Pressed(_)`:
 
 ```rust
 if matches!(held_key.state, KeyState::Pressed(_)) {
@@ -61,16 +68,15 @@ if matches!(held_key.state, KeyState::Pressed(_)) {
 }
 ```
 
-(8-line patch; `patches/rmk-normal-buffer.patch` in our project.)
+Prototype of the patch (hard-coded in `Normal`, only to prove the behaviour):
+`patches/rmk-normal-buffer.patch`; with it the ordering test passes and the five scenarios above fail,
+the rest of the suite (599 tests) stays green.
 
-With that patch the ordering test above passes, but five scenario tests that encode the current behaviour fail
-(`morse_normal::mt_2`, `morse_normal::lt_2`, `morse_normal::mt_timeout_1`, `morse_normal::mt_timeout_2`,
-`morse_normal::lt_timeout_1`), so this is a deliberate behaviour question, not a silent fix.
-
-## Question for maintainers
-
-Is the current `Normal` ordering intended (documented anywhere?), or would buffering the current key in
-`Normal` mode — matching ZMK's `tap-preferred` queueing — be acceptable, with those scenarios updated?
+Reference: `rmk/tests/scenarios/morse_hrm.toml` already documents the HRM recipe
+(`enable_flow_tap = true`, `prior_idle_time = "120ms"`, `unilateral_tap = true`, `permissive_hold = true`),
+which gives the right roll order but only via permissive hold (modifier decided on the other key's release);
+a buffered `Normal` would give the same order with `Normal` hold semantics (modifier only after
+`hold_timeout`).
 
 ## Environment
 
