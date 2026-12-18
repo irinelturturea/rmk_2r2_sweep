@@ -52,4 +52,29 @@ cargo make uf2          # -> rmk-central.uf2 + rmk-peripheral.uf2
   the host (on Windows both panels) and reboot before re-pairing.
 - **Vial over BLE requires an encrypted (bonded) link** — writes are dropped otherwise; use USB for configuration.
 
+## rmk fork and the tap-hold patch
+
+`Cargo.toml` points `rmk` at a local fork (`../rmk_fork/rmk`). Its only difference from upstream rev
+`163ac6546601b50881d53d4320c748f5edee3eb0` is `patches/rmk-normal-buffer.patch`:
+
+- in `MorseMode::Normal`, a key pressed while a tap-hold key is still undecided is **buffered**
+  (`decision_for_current_key = KeyBehaviorDecision::Buffer`) instead of being emitted immediately; the
+  tap-hold still resolves on release or timeout. That keeps rollover order (`ce` stays `ce`, not `ec`) while
+  the modifier keeps its `Normal` semantics (engages only after `hold_timeout`).
+- `patches/rmk-normal-buffer-test.rs` is the regression test (goes into `rmk/src/keyboard/test.rs`); it fails
+  on the unpatched tree and passes with the patch. Note the test changes the built binary hash — rmk's
+  `test_support` is compiled unconditionally — so the fork branch `flashed` (patch only) reproduces the
+  flashed UF2 exactly.
+
+Rebuild from scratch:
+
+```bash
+git clone https://github.com/rmk-rs/rmk ../rmk_fork
+cd ../rmk_fork && git checkout 163ac6546601b50881d53d4320c748f5edee3eb0
+git apply ../rmk_2r2_sweep/patches/rmk-normal-buffer.patch
+```
+
+The exploration behind it (`permissive_hold`, `hold_on_other_press`, the upstream issue text) is on the
+`rollover-experiments` branch.
+
 Migration plan: `~/.hermes/plans/2026-12-17_1520-sweep-rmk-migrare.md`
