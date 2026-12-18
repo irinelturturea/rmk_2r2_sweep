@@ -128,7 +128,7 @@ gap_timeout = "200ms"
 
 [behavior.morse.profiles]
 # home-row mods: tap when typing fast, hold (modifier) on a longer press
-HRM = { unilateral_tap = true, hold_timeout = "200ms", gap_timeout = "200ms" }
+HRM = { unilateral_tap = true, permissive_hold = true, hold_timeout = "200ms", gap_timeout = "200ms" }
 # thumbs (LT): the layer engages as soon as another key is pressed
 THB = { enable_flow_tap = false, hold_on_other_press = true, unilateral_tap = false, hold_timeout = "200ms", gap_timeout = "200ms" }
 
@@ -151,9 +151,6 @@ enabled = true
 # per-profile advertising name: 2r2 Sweep_1 .. 2r2 Sweep_5 (needs the ext_adv feature)
 profile_name_suffix = true
 
-# TEMPORARY: write the new behaviours into storage (remove after this flash)
-[storage]
-clear_layout = true
 
 
 
