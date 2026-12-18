@@ -1,27 +1,29 @@
 # rmk_2r2_sweep
 
-Ferris Sweep (cradio, 34 taste, nice!nano v2) pe **RMK** — split BLE, cu Vial.
+Ferris Sweep (cradio, 34 keys, nice!nano v2) running **RMK** — split BLE, with Vial.
 
-## Stare (17.12.2026)
+## Status (2026-12-18)
 
-Merge: keymap Colemak-DH (17+17), HRM 200 ms / prior-idle 150 ms, 6 layere, combos, Vial (USB + BLE),
-5 profiluri BLE (`BT0..BT4`), sleep 900 s.
-Verificat: BLE pe Android și pe SteamOS (după restart la SteamOS). Deschis: laptopul Windows.
+Working: Colemak-DH keymap (17+17), HRM 200 ms / prior-idle 150 ms, 6 layers, combos, Vial (USB + BLE),
+5 BLE profiles (`BT0..BT4`), 900 s idle sleep.
+Verified: BLE on Android and on SteamOS (needs a SteamOS restart to drop stale host bonds); Windows shows the
+keyboard as `2r2 Sweep_1` (per-profile name suffix).
 
-UF2 de referință: `bt6-clean-central.uf2` (`2f703662258f2f452766621808eb8b926a2819a7c08640cd1bd48d5e0a09843d`) +
+Reference UF2s: `fix-hands-central.uf2`
+(`98c95510770c8a020bc3221f652f5739d47a573f8c63a2e9dc75a7b3e99165f3`) and
 `FINAL-rmk-peripheral.uf2` (`3721c628d0e306e7f4154431968099240a3ac10beaeb59636b749dfd8cca53e4`).
 
-## Structură
+## Repo layout
 
-| Fișier | Rol |
+| File | Role |
 |---|---|
-| `keyboard.toml` | identitate, layout 1×34, split (central stânga + peripheral dreapta), pini, baterie, output, keymap, behaviors |
-| `vial.json` | layout Vial pe 4 rânduri cu gol între jumătăți; `matrix` 1×34; `customKeycodes` BT0–BT4 + Next/Prev/Clear/SwitchOutput |
-| `src/central.rs` / `src/peripheral.rs` | cele două binare (`#[rmk_central]` / `#[rmk_peripheral(id = 0)]`) |
-| `Cargo.toml` | RMK pinned (rev 163ac65) + features `split`, `subrating`, `async_matrix`, `adafruit_bl` |
-| `memory.x` | nRF52840 cu bootloader Adafruit (FLASH de la `0x1000`) |
+| `keyboard.toml` | identity, 1×34 layout, split (left central + right peripheral), pins, battery, output, keymap, behaviours |
+| `vial.json` | Vial layout drawn on 4 rows with a gap between halves; `matrix` 1×34; `customKeycodes` BT0–BT4 + Next/Prev/Clear/SwitchOutput |
+| `src/central.rs` / `src/peripheral.rs` | the two binaries (`#[rmk_central]` / `#[rmk_peripheral(id = 0)]`) |
+| `Cargo.toml` | RMK pinned (rev 163ac65) + features `split`, `subrating`, `async_matrix`, `adafruit_bl`, `ext_adv` |
+| `memory.x` | nRF52840 with the Adafruit bootloader (FLASH starts at `0x1000`) |
 
-## Build (pe rustdev)
+## Build (on the rustdev VM)
 
 ```bash
 export PATH=$HOME/.cargo/bin:$PATH
@@ -31,19 +33,23 @@ cargo make uf2          # -> rmk-central.uf2 + rmk-peripheral.uf2
 
 ## Flash
 
-1. `central` pe jumătatea **stângă** (double-tap reset → drive NICENANO → drag UF2)
-2. `peripheral` pe jumătatea **dreaptă** (întîi perifericul, apoi centralul)
-3. re-pair cu hostul
+1. `peripheral` on the **right** half (reset → NICENANO drive → drag the UF2)
+2. `central` on the **left** half
+3. re-pair with the host
 
-## Rețete care au costat (detalii în skill-ul `rmk-keyboard-firmware`)
+## Lessons that cost us time (details in the `rmk-keyboard-firmware` skill)
 
-- **Ordinea indexurilor**: 0–16 stânga, 17–33 dreapta (pinii în ordine). ZMK avea 5+5 pe rînd → de permutat.
-- **Perifericul e oglindit**: pinii lui se inversează pe grupuri (rînd 1, rînd 2, rînd 3, thumbs).
-- **Keymap-ul din storage cîștigă la boot**: după modificări, o flash-are cu `[storage] clear_layout = true`,
-  apoi build curat (fără `clear_*`).
-- **Combos pe acțiuni, nu pe poziții**: fiecare layer cu alte taste pe acele poziții are nevoie de propria intrare.
-- **Ieșirea din layerele cu `No`** (nav, bluetooth) e explicită: `TG(2)` / `TG(5)` pe thumb-ul dreapta-jos (index 33).
-- **Adresa BLE** e din FICR (aceeași pe toate profilele) → un bond vechi pe host se agață; șterge dispozitivul
-  din host (ambele panouri pe Windows) + reboot înainte de re-pair.
+- **Index order**: 0–16 left, 17–33 right (pins in order). ZMK used 5+5 per row → must be permuted.
+- **The peripheral is mirrored**: reverse its pins per group (row 1, row 2, row 3, thumbs).
+- **The stored keymap wins at boot**: after keymap/behaviour changes, flash once with
+  `[storage] clear_layout = true`, then build clean (no `clear_*`).
+- **Combos match actions, not positions**: every layer with different keys on those positions needs its own entry.
+- **Layers that blank the combo keys** (nav, bluetooth) need an explicit exit: `TG(2)` / `TG(5)` on the
+  bottom-right thumb (index 33).
+- **Home-row mods need hand markers**: without `(0,0,L)` … `(0,33,R)` in `[layout] map`, `hand_at()` returns
+  `Unknown`, `unilateral_tap` never applies and fast rolls come out reversed (`ce` → `ec`).
+- **BLE address** comes from FICR, identical for all profiles → a stale host bond sticks; remove the device on
+  the host (on Windows both panels) and reboot before re-pairing.
+- **Vial over BLE requires an encrypted (bonded) link** — writes are dropped otherwise; use USB for configuration.
 
-Planul de migrare: `~/.hermes/plans/2026-12-17_1520-sweep-rmk-migrare.md`
+Migration plan: `~/.hermes/plans/2026-12-17_1520-sweep-rmk-migrare.md`

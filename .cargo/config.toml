@@ -1,7 +1,7 @@
 [target.'cfg(all(target_arch = "arm", target_os = "none"))']
 runner = "probe-rs run --chip nRF52840_xxAA"
 
-# flip-link: verifica overflow-ul de stack la link
+# flip-link: checks for stack overflow at link time
 linker = "flip-link"
 
 [build]
