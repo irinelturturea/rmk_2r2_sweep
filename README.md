@@ -54,8 +54,9 @@ cargo make uf2          # -> rmk-central.uf2 + rmk-peripheral.uf2
 
 ## rmk fork and the tap-hold patch
 
-`Cargo.toml` points `rmk` at a local fork (`../rmk_fork/rmk`). Its only difference from upstream rev
-`163ac6546601b50881d53d4320c748f5edee3eb0` is `patches/rmk-normal-buffer.patch`:
+`Cargo.toml` points `rmk` at a local fork (`../rmk_fork/rmk`), rebased on upstream `main` (`ecd26ec`;
+`rmk/src/keyboard.rs` was untouched between `163ac65` and `ecd26ec`, so the patch applies cleanly to
+either). Its only difference from upstream is `patches/rmk-normal-buffer.patch`:
 
 - in `MorseMode::Normal`, a key pressed while a tap-hold key is still undecided is **buffered**
   (`decision_for_current_key = KeyBehaviorDecision::Buffer`) instead of being emitted immediately; the
@@ -66,11 +67,21 @@ cargo make uf2          # -> rmk-central.uf2 + rmk-peripheral.uf2
   `test_support` is compiled unconditionally — so the fork branch `flashed` (patch only) reproduces the
   flashed UF2 exactly.
 
+Fork branches (mirrored to the TrueNAS bare repo `ssh://rica@100.88.35.24/mnt/pool2/data/git/rmk_fork.git`):
+
+| branch | base | content | build (central UF2) |
+|---|---|---|---|
+| `flashed-163ac65` | `163ac65` | patch only | `7fb675c3…` — exactly what is on the keyboard |
+| `normal-buffer-163ac65` | `163ac65` | patch + tests | `eea394f5…` |
+| `flashed` | `ecd26ec` | patch only | not built |
+| `normal-buffer` | `ecd26ec` | patch + tests | `3aeb5f1c…` (verified) |
+| `no-patch` | `ecd26ec` | tests only (fail with the 8 lines reverted) | — |
+
 Rebuild from scratch:
 
 ```bash
 git clone https://github.com/rmk-rs/rmk ../rmk_fork
-cd ../rmk_fork && git checkout 163ac6546601b50881d53d4320c748f5edee3eb0
+cd ../rmk_fork && git checkout ecd26ec
 git apply ../rmk_2r2_sweep/patches/rmk-normal-buffer.patch
 ```
 
