@@ -1,2 +1,4 @@
 target/
 uf2/
+*.hex
+*.uf2
